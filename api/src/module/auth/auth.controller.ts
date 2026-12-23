@@ -7,25 +7,48 @@ import {
   UseGuards,
 } from '@nestjs/common';
 
+import { type Request } from 'express';
+
 import { AuthService } from './auth.service';
+
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { RefreshTokenDto } from './dto/refresh-token.dto';
-import { AuthGuard } from './guards/auth.guard';
-import { CurrentUser } from './decorators/current-user.decorator';
+import { SessionMetadata } from '../../common/interface';
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { AuthGuard } from '../../common/guard/auth.guard';
+
 
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+  ) {}
 
   @Post('register')
-  register(@Body() dto: RegisterDto) {
-    return this.authService.register(dto);
+  register(
+    @Body() dto: RegisterDto,
+    @Req() req: Request,
+  ) {
+    const metadata: SessionMetadata = {
+      ipAddress: req.ip,
+      userAgent: req.headers['user-agent'],
+    };
+
+    return this.authService.register(dto, metadata);
   }
 
   @Post('login')
-  login(@Body() dto: LoginDto) {
-    return this.authService.login(dto);
+  login(
+    @Body() dto: LoginDto,
+    @Req() req: Request,
+  ) {
+    const metadata: SessionMetadata = {
+      ipAddress: req.ip,
+      userAgent: req.headers['user-agent'],
+    };
+
+    return this.authService.login(dto, metadata);
   }
 
   @Post('refresh')

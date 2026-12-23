@@ -26,3 +26,10 @@ export interface SessionMetadata {
   ipAddress?: string;
   userAgent?: string;
 }
+
+export interface JwtPayload {
+  sub: string;
+  sid: string;
+  iat?: number;
+  exp?: number;
+}
