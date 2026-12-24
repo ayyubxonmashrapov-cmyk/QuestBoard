@@ -3,15 +3,17 @@ import {
   ExecutionContext,
 } from '@nestjs/common';
 
-import { Request } from 'express';
-import { JwtPayload } from 'jsonwebtoken';
-
+import { type Request } from 'express';
+import { AccessTokenPayload } from '../interface';
 
 export const CurrentUser = createParamDecorator(
-  (data: keyof JwtPayload | undefined, ctx: ExecutionContext) => {
+  (
+    data: keyof AccessTokenPayload | undefined,
+    ctx: ExecutionContext,
+  ) => {
     const request = ctx
       .switchToHttp()
-      .getRequest<Request & { user: JwtPayload }>();
+      .getRequest<Request & { user: AccessTokenPayload }>();
 
     const user = request.user;
 

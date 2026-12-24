@@ -1,18 +1,18 @@
 import { NestFactory } from '@nestjs/core';
-
 import {
   DocumentBuilder,
   SwaggerModule,
 } from '@nestjs/swagger';
+import { ValidationPipe } from '@nestjs/common';
 
 import { AppModule } from './app.module';
 import { env } from './core';
-import { ValidationPipe } from '@nestjs/common';
 
 export class AppService {
   static async main(): Promise<void> {
     const app = await NestFactory.create(AppModule);
 
+    // Global validation
     app.useGlobalPipes(
       new ValidationPipe({
         whitelist: true,
@@ -21,10 +21,16 @@ export class AppService {
       }),
     );
 
+    // Swagger configuration
     const config = new DocumentBuilder()
       .setTitle('QuestBoard API')
       .setDescription('REST API documentation for QuestBoard')
       .setVersion('1.0')
+
+      // Base URL
+      .addServer(`http://localhost:${env.PORT}`, 'Local Development')
+
+      // JWT Authentication
       .addBearerAuth(
         {
           type: 'http',
@@ -39,13 +45,18 @@ export class AppService {
 
     const document = SwaggerModule.createDocument(app, config);
 
-    SwaggerModule.setup('docs', app, document);
+    SwaggerModule.setup('docs', app, document, {
+      jsonDocumentUrl: 'docs-json',
+      swaggerOptions: {
+        persistAuthorization: true,
+      },
+    });
 
-    const PORT = env.PORT;
+    // Start application
+    await app.listen(env.PORT);
 
-    await app.listen(PORT);
-
-    console.log(`Server is running on port: ${PORT}`);
-    console.log(`Swagger: http://localhost:${PORT}/docs`);
+    console.log(`Server: http://localhost:${env.PORT}`);
+    console.log(`Swagger: http://localhost:${env.PORT}/docs`);
+    console.log(`OpenAPI JSON: http://localhost:${env.PORT}/docs-json`);
   }
 }

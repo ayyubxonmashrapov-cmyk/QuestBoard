@@ -1,3 +1,5 @@
+import { type Response } from "express";
+
 export interface AccessTokenPayload {
   sub: string;
   sid: string;
