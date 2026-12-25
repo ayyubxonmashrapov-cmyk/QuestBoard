@@ -79,7 +79,7 @@ model Quest {
   id          String  @id @default(uuid()) @db.Uuid
   title       String
   description String?
-  xp          Int
+  xp          Int     @default(10)
   completed   Boolean @default(false)
 
   userId     String @db.Uuid
